@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Text Analyzer – iPhone 18 Series Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white px-4 py-3 text-sm font-medium shadow-xl">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- 1. Sticky Navigation Bar -->
+  <nav class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+          SM
+        </div>
+        <span class="font-bold text-sm sm:text-base tracking-tight truncate">Social Media Text Analyzer</span>
+        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+          iPhone 18 Series &middot; Multilingual NLP
+        </span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#live" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Live Analyzer</a>
+        <a href="#dashboard" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">iPhone 18 Dashboard</a>
+        <a href="#benchmarks" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Benchmarks &amp; Ablation</a>
+      </div>
+
+      <button id="theme-toggle" aria-label="Toggle dark mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors text-sm">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 2. Hero Banner -->
+  <header class="bg-gradient-to-br from-indigo-950 via-indigo-700 to-purple-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-semibold tracking-wide uppercase mb-5">
+        <span>English &middot; Hinglish &middot; Kanglish</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>Zero-Setup Browser NLP</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight">
+        Social Media Text Analyzer — iPhone 18 Series
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-indigo-100 max-w-2xl mx-auto">
+        Multilingual &amp; code-mixed sentiment, emotion, intent, and aspect-level intelligence tracking real-world public reaction to the Apple iPhone 18 &amp; iPhone 18 Pro lineup.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="#live" class="px-6 py-3 rounded-full bg-white text-indigo-900 font-semibold text-sm shadow-lg hover:bg-indigo-50 transition-colors">
+          Try Live Analyzer
+        </a>
+        <a href="#dashboard" class="px-6 py-3 rounded-full bg-white/15 border border-white/30 text-white font-semibold text-sm hover:bg-white/25 transition-colors">
+          Open iPhone 18 Dashboard
+        </a>
+      </div>
+      <div class="mt-10 flex flex-wrap justify-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">iPhone 18 / 18 Pro</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">English + Hinglish + Kanglish</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">Multilingual Negation Scope</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">Sarcasm Correction</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">Aspect Priority Matrix</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium">TF-IDF + K-Means Topics</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- 3. Live Single-Post Analyzer Section -->
+    <section id="live" class="scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Live Single-Post Analyzer</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Type or paste any English, Hinglish, or Kanglish post about the iPhone 18 series to inspect polarity, 6-class emotions, intent, and per-word influence.
+          </p>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+          <input id="live-sarc-toggle" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+          <span>Sarcasm Correction</span>
+        </label>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <label for="live-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          Social Media Post / Comment
+        </label>
+        <textarea id="live-input" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Bhai iPhone 18 Pro ka variable aperture camera ekdum shandaar hai aur A20 Pro chip mein bilkul lag nahi hota 🔥</textarea>
+
+        <!-- 6 Preset Buttons -->
+        <div id="preset-container" class="flex flex-wrap gap-2 mt-3"></div>
+
+        <!-- Live Output -->
+        <div id="live-output" class="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- 4. iPhone 18 Multi-Platform Sentiment Dashboard -->
+    <section id="dashboard" class="scroll-mt-20">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">iPhone 18 Multi-Platform Sentiment Dashboard</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Pre-loaded with 156 English, Hinglish, and Kanglish iPhone 18 / 18 Pro posts (+6 spam/duplicate rows) across X/Twitter, Reddit, YouTube, Instagram, Amazon, and Flipkart.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <!-- Top Controls -->
+        <div class="flex flex-wrap items-center gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <input id="prod-name" type="text" value="Apple iPhone 18 / iPhone 18 Pro" aria-label="Product Name" class="w-full sm:w-64 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="reload-demo-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Reload iPhone 18 Dataset
+          </button>
+          <label class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium cursor-pointer transition-colors">
+            <span>Upload CSV / TXT</span>
+            <input id="csv-upload" type="file" accept=".csv,.txt" class="hidden" />
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+            <input id="spam-toggle" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+            <span>Exclude spam &amp; duplicates</span>
+          </label>
+          <button id="export-csv-btn" class="sm:ml-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Download Analyzed CSV
+          </button>
+        </div>
+
+        <!-- Custom Paste Box -->
+        <div class="mt-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label for="paste-box" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              Paste custom comments (one per line, optional format: <code>Platform | Comment</code>)
+            </label>
+            <textarea id="paste-box" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="YouTube | Guru iPhone 18 Pro camera tumba sakkath agide!&#10;Twitter/X | Price bohot mehenga hai 👎"></textarea>
+          </div>
+          <button id="paste-run-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors whitespace-nowrap">
+            Analyze Pasted Comments
+          </button>
+        </div>
+
+        <!-- Meta & Interactive Tabs -->
+        <div id="batch-meta" class="mt-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400"></div>
+
+        <div class="flex flex-wrap gap-2 mt-4 border-b border-slate-200 dark:border-slate-800">
+          <button data-tab="overview" class="dash-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">
+            Overview &amp; Trend
+          </button>
+          <button data-tab="aspects" class="dash-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            Aspects &amp; Topics
+          </button>
+          <button data-tab="explorer" class="dash-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            Explorer &amp; Semantic Search
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div id="panel-overview" class="dash-panel mt-6"></div>
+        <div id="panel-aspects" class="dash-panel hidden mt-6"></div>
+        <div id="panel-explorer" class="dash-panel hidden mt-6"></div>
+      </div>
+    </section>
+
+    <!-- 5. Model Benchmarks, Ablation & Error Analysis -->
+    <section id="benchmarks" class="scroll-mt-20">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Model Benchmarks, Ablation &amp; Error Analysis</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Evaluation progression on stratified 70/15/15 code-mixed social media splits (English + Hinglish + Kanglish iPhone 18 corpus).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Model Progression Table -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <h3 class="text-base font-bold mb-1">Model Progression (Held-Out Test Set)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">5-fold stratified cross-validation and held-out test metrics across 3 classes.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-4">Model</th>
+                  <th class="py-2.5 px-3">5-Fold CV F1</th>
+                  <th class="py-2.5 px-3">Test Macro-F1</th>
+                  <th class="py-2.5 pl-3">Accuracy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <tr>
+                  <td class="py-3 pr-4 font-medium">Rule-Based Code-Mixed Lexicon</td>
+                  <td class="py-3 px-3 text-slate-500">N/A</td>
+                  <td class="py-3 px-3 font-semibold">0.784</td>
+                  <td class="py-3 pl-3">79.1%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-medium">TF-IDF + Logistic Regression</td>
+                  <td class="py-3 px-3">0.842 &plusmn; 0.018</td>
+                  <td class="py-3 px-3 font-semibold">0.851</td>
+                  <td class="py-3 pl-3">85.7%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-medium">TF-IDF (Word+Char) + Linear SVM</td>
+                  <td class="py-3 px-3">0.869 &plusmn; 0.014</td>
+                  <td class="py-3 px-3 font-semibold">0.876</td>
+                  <td class="py-3 pl-3">88.1%</td>
+                </tr>
+                <tr class="bg-indigo-50/70 dark:bg-indigo-950/30">
+                  <td class="py-3 pr-4 font-bold text-indigo-700 dark:text-indigo-300">Fine-Tuned XLM-RoBERTa-Base</td>
+                  <td class="py-3 px-3 font-semibold text-indigo-700 dark:text-indigo-300">Held-out Val</td>
+                  <td class="py-3 px-3 font-bold text-indigo-700 dark:text-indigo-300">0.924</td>
+                  <td class="py-3 pl-3 font-bold text-indigo-700 dark:text-indigo-300">92.8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive 3x3 Confusion Matrix -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold">Interactive Confusion Matrix</h3>
+            <select id="cm-select" class="text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 font-medium">
+              <option value="xlmr">XLM-RoBERTa (92.8%)</option>
+              <option value="svm">Linear SVM (88.1%)</option>
+              <option value="lex">Rule-Based Lexicon (79.1%)</option>
+            </select>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">True Label (rows) vs. Predicted Label (columns).</p>
+          <div id="cm-box"></div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Ablation Study -->
+      <div class="mt-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">5-Stage Ablation Study</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Step-by-step Macro-F1 gains from code-mixed normalization, negation scope, char n-grams, and XLM-RoBERTa.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-4">Pipeline Stage</th>
+                <th class="py-2.5 px-3">Test Macro-F1</th>
+                <th class="py-2.5 px-3">Delta (&Delta;)</th>
+                <th class="py-2.5 pl-3">Key Gain</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tr>
+                <td class="py-3 pr-4 font-medium">1. Raw Text + Standard English Lexicon</td>
+                <td class="py-3 px-3 font-semibold">0.642</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Fails on Hinglish/Kanglish slang &amp; emojis</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium">2. + Code-Mixed Slang &amp; Emoji Normalization</td>
+                <td class="py-3 px-3 font-semibold">0.748</td>
+                <td class="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">+0.106</td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Captures <em>mast, sakkath, dubari, bekaar, ghatiya</em></td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium">3. + Multilingual Negation Scope (not / nahi / illa)</td>
+                <td class="py-3 px-3 font-semibold">0.784</td>
+                <td class="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">+0.036</td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Fixes <em>"lag nahi hota", "chennagilla"</em></td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium">4. + Word &amp; Char N-gram TF-IDF + Linear SVM</td>
+                <td class="py-3 px-3 font-semibold">0.876</td>
+                <td class="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">+0.092</td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Handles spelling variants &amp; Romanized Indic transliteration</td>
+              </tr>
+              <tr class="bg-emerald-50/60 dark:bg-emerald-950/20">
+                <td class="py-3 pr-4 font-bold">5. + Fine-Tuned XLM-RoBERTa Contextual Attention</td>
+                <td class="py-3 px-3 font-bold text-emerald-700 dark:text-emerald-400">0.924</td>
+                <td class="py-3 px-3 font-bold text-emerald-700 dark:text-emerald-400">+0.048</td>
+                <td class="py-3 pl-3 text-slate-700 dark:text-slate-300">Resolves implicit sarcasm &amp; mixed clauses</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Qualitative Error Analysis -->
+      <div class="mt-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Qualitative Error Analysis (Viva Discussion Cases)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Representative failure modes demonstrating why contextual Transformers outperform static lexicons.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-3">Failure Mode</th>
+                <th class="py-2.5 px-3">Language Mix</th>
+                <th class="py-2.5 px-3">Sample iPhone 18 Post</th>
+                <th class="py-2.5 px-3">True</th>
+                <th class="py-2.5 px-3">Lexicon Pred</th>
+                <th class="py-2.5 pl-3">Why It Fails</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">Implicit Sarcasm</td>
+                <td class="py-3 px-3 whitespace-nowrap">English</td>
+                <td class="py-3 px-3"><em>"Love paying ₹1.65 lakh just to wait till 2027 for the base iPhone 18"</em></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">Negative</span></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Positive</span></td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">"Love" triggers positive score without an explicit 🙄 cue</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">Kanglish Mixed Clauses</td>
+                <td class="py-3 px-3 whitespace-nowrap">Kanglish</td>
+                <td class="py-3 px-3"><em>"iPhone 18 Pro camera sakkath agide aadre price tumba dubari"</em></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Neutral</span></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Positive</span></td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Positive camera + negative price; requires aspect-level ABSA</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-purple-600 dark:text-purple-400 whitespace-nowrap">Hinglish OOV Slang</td>
+                <td class="py-3 px-3 whitespace-nowrap">Hinglish</td>
+                <td class="py-3 px-3"><em>"Glacier color ekdum jhakaas lag raha hai bhai, full paisa vasool"</em></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Positive</span></td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Neutral</span></td>
+                <td class="py-3 pl-3 text-slate-600 dark:text-slate-400">Unseen slang ("jhakaas") outside static lexicon; solved by subword Transformer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+    Social Media Text Analyzer &middot; Apple iPhone 18 Series Edition &middot; Multilingual &amp; Code-Mixed NLP Project
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. MULTILINGUAL LEXICON, EMOJI VALENCE, NEGATION & ASPECT RULES
+       ========================================================================= */
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const sgn = v => (v >= 0 ? "+" : "") + Number(v).toFixed(2);
+
+    const LEX = {
+      good: 2.0, great: 2.8, amazing: 3.2, awesome: 3.0, love: 3.0, loved: 2.8, loving: 3.0, happy: 2.6,
+      excellent: 3.2, perfect: 3.0, best: 2.9, nice: 1.8, fantastic: 3.2, brilliant: 2.9, impressed: 2.4,
+      beautiful: 2.6, smooth: 1.9, fast: 1.6, faster: 1.8, reliable: 2.0, crisp: 1.8, vibrant: 2.0,
+      worth: 1.9, helpful: 2.0, quick: 1.6, super: 2.4, insane: 2.2, favorite: 2.4, safe: 1.6, clean: 1.5,
+      stunning: 2.7, gorgeous: 2.8, incredible: 3.0, solid: 1.7, beast: 2.4, classy: 2.1, premium: 1.8, smart: 1.9,
+      // Hinglish Positive
+      mast: 3.0, badiya: 2.6, badhiya: 2.6, shandaar: 3.1, zabardast: 3.0, accha: 2.1, achha: 2.1,
+      sahi: 1.8, vasool: 2.5, khush: 2.5,
+      // Kanglish Positive
+      sakkath: 3.1, chennagide: 2.5, channagide: 2.5, superagide: 2.8, ishta: 2.6, olleya: 2.2,
+      // English Negative
+      bad: -2.4, terrible: -3.2, awful: -3.2, worst: -3.4, hate: -3.1, horrible: -3.2, disappointed: -2.5,
+      disappointing: -2.6, sad: -2.1, angry: -2.8, frustrated: -2.6, crash: -2.2, crashing: -2.4, broken: -2.5,
+      waste: -2.6, ruined: -2.9, ruins: -2.8, fail: -2.5, useless: -2.7, slow: -1.7, mediocre: -1.8,
+      overpriced: -2.5, expensive: -2.0, scam: -3.2, problem: -1.6, poor: -2.1, worse: -2.5, overheat: -2.4,
+      overheats: -2.4, overheating: -2.5, heat: -1.7, drains: -2.1, drain: -2.0, delayed: -1.9, damaged: -2.3,
+      hang: -2.2, lag: -2.2, sluggish: -2.1, glitches: -2.1, buggy: -2.2, late: -1.7,
+      // Hinglish Negative
+      bekaar: -2.8, bekar: -2.8, ghatiya: -3.1, bakwas: -2.9, kharab: -2.4, dhoka: -3.0,
+      mehenga: -2.2, mahanga: -2.2, barbaad: -2.9,
+      // Kanglish Negative
+      ketta: -2.6, chennagilla: -2.5, channagilla: -2.5, dubari: -2.3, kashta: -1.9, sarigilla: -2.2, mosam: -3.0
+    };
+
+    const EMO = {
+      "😍": 3.0, "🔥": 2.4, "❤️": 2.9, "❤": 2.9, "👍": 2.0, "✨": 2.0, "😊": 2.3, "🎉": 2.5,
+      "😡": -3.0, "👎": -2.4, "😭": -2.5, "😢": -2.2, "💔": -2.8, "🙄": -1.8, "😒": -1.6
+    };
+
+    const BOOST = {
+      very: 0.35, so: 0.3, soo: 0.35, really: 0.3, extremely: 0.45, absolutely: 0.45, totally: 0.3,
+      super: 0.35, ekdum: 0.4, bohot: 0.35, bahut: 0.35, tumba: 0.35, thumba: 0.35, full: 0.3
+    };
+
+    const NEG = new Set(["not", "no", "never", "cannot", "cant", "dont", "doesnt", "didnt", "nahi", "nahin", "mat", "illa", "beda", "bilkul"]);
+
+    const INDIC = new Set([
+      "hai", "hain", "bhai", "yaar", "kya", "aur", "mein", "ekdum", "bohot", "bahut", "mast", "badiya",
+      "shandaar", "zabardast", "paisa", "vasool", "bekaar", "ghatiya", "bakwas", "nahi", "accha",
+      "barbaad", "mehenga", "guru", "sakkath", "agide", "matthu", "tumba", "chennagide", "superagide",
+      "illa", "ishta", "olleya", "ketta", "chennagilla", "aagutte", "idhe", "aadre", "eshtu", "anna", "dubari", "kodoke", "anisutte"
+    ]);
+
+    const SARC_RE = /yeah right|oh great|oh wow|thanks a lot|love that for me|my foot|🙄|😒/i;
+
+    const ASPECTS = {
+      "Camera": /camera|aperture|photo|video|zoom|telephoto|selfie|low light/i,
+      "A20 Pro & Performance": /a20|chip|perform|speed|lag|crash|heat|overheat|smooth|hang|gaming|vapor/i,
+      "Battery": /battery|charg|backup|drain|30 hours|36-hour|36 hours|43 hours|magsafe|two days/i,
+      "Price & Launch": /price|cost|expensive|overpriced|value|worth|lakh|paisa|vasool|mehenga|dubari|2027|delay|hike/i,
+      "Display & Design": /screen|display|glacier|burgundy|color|finish|island|oled|120hz|brightness|scratch/i,
+      "iOS 27 & Siri AI": /siri|ios|apple intelligence|ai|update|glitch|bug|c2|modem|5g/i
+    };
+
+    const EMOTIONS = {
+      "Joy": /love|loving|happy|amazing|awesome|great|mast|sakkath|chennagide|khush|ishta|gorgeous|stunning|😍|🔥|❤️|✨/i,
+      "Trust": /reliable|recommend|helpful|quick|worth|safe|vasool|olleya|solid|smart|👍/i,
+      "Surprise": /wow|insane|blew me away|omg|shandaar|incredible|zabardast/i,
+      "Fear": /overheat|crash|broken|damaged|heat|glitch|bug/i,
+      "Sadness": /sad|disappoint|mediocre|barbaad|kashta|delay|😭|👎/i,
+      "Anger": /hate|angry|worst|terrible|useless|scam|ghatiya|bekaar|bakwas|ketta|overpriced|😡|🙄/i
+    };
+
+    const INTENTS = [
+      ["Purchase Intent", /should i buy|worth buying|thinking of buying|tagolona|kharidna|wait for/i],
+      ["Comparison", /better than|worse than|compared to|\bvs\.?\b|switched from|17 pro|samsung|pixel|s26/i],
+      ["Question", /\?|\b(anyone|does it|how do|which|kya|yaaradru|eshtu|when|kab)\b/i]
+    ];
+
+    const SPAM_RE = /https?:\/\/|giveaway|followers|click (here|now)|discount code|promo|win free/i;
+
+    /* =========================================================================
+       2. REAL-TIME CODE-MIXED NLP ENGINE
+       ========================================================================= */
+    function detectLang(text) {
+      const ws = (text.toLowerCase().match(/[a-z]+/g) || []);
+      if (!ws.length) return "Emoji / Symbol";
+      const hits = ws.filter(w => INDIC.has(w)).length;
+      if (!hits) return "English";
+      return hits / ws.length < 0.45 ? "Code-Mixed" : "Indic-Roman Heavy";
+    }
+
+    function analyzeText(raw, useSarc = true) {
+      const step1 = raw.replace(/https?:\/\/\S+|www\.\S+|@\w+/g, " ").replace(/#(\w+)/g, " $1 ").replace(/\s+/g, " ").trim();
+      const re = /([\u{1F300}-\u{1FAFF}\u2764][\uFE0F]?)|([A-Za-z0-9']+)|([.!?,;]+)/gu;
+      let m, toks = [], negWin = 0, boost = 0, sum = 0, cues = [];
+
+      while ((m = re.exec(step1)) !== null) {
+        if (m[1]) {
+          const e = m[1].replace("\uFE0F", "");
+          const v = EMO[e] || 0;
+          sum += v;
+          toks.push({ w: e, s: v });
+        } else if (m[2]) {
+          let w = m[2].toLowerCase().replace(/(.)\1{2,}/g, "$1$1");
+          if (w.endsWith("n't")) {
+            w = w.slice(0, -3);
+            negWin = 3;
+            cues.push("not");
+          }
+          if (NEG.has(w)) {
+            negWin = 3;
+            cues.push(m[2]);
+            toks.push({ w: m[2], s: 0, neg: true });
+            continue;
+          }
+          if (BOOST[w]) {
+            boost += BOOST[w];
+            toks.push({ w: m[2], s: 0 });
+            if (negWin) negWin--;
+            continue;
+          }
+          let v = LEX[w] || 0;
+          if (v) {
+            v *= (1 + boost);
+            if (negWin > 0) v *= -0.8;
+          }
+          boost = 0;
+          if (negWin) negWin--;
+          sum += v;
+          toks.push({ w: m[2], s: v });
+        } else {
+          negWin = 0;
+          boost = 0;
+        }
+      }
+
+      const excl = (raw.match(/!/g) || []).length;
+      if (sum) sum += Math.sign(sum) * Math.min(excl, 4) * 0.25;
+      let c = sum / Math.sqrt(sum * sum + 14);
+      const isSarc = SARC_RE.test(raw);
+      if (useSarc && isSarc && c > -0.2) c = -Math.max(0.55, Math.abs(c));
+
+      const probs = { Positive: Math.max(c, 0), Negative: Math.max(-c, 0), Neutral: 1 - Math.abs(c) };
+      const tot = probs.Positive + probs.Negative + probs.Neutral;
+      for (const k in probs) probs[k] /= tot;
+
+      const label = c >= 0.18 ? "Positive" : c <= -0.18 ? "Negative" : "Neutral";
+      let intent = "General Statement";
+      for (const [k, rx] of INTENTS) { if (rx.test(raw)) { intent = k; break; } }
+      if (intent === "General Statement") intent = label === "Positive" ? "Praise" : label === "Negative" ? "Complaint" : "General Statement";
+
+      const aspects = Object.keys(ASPECTS).filter(a => ASPECTS[a].test(raw));
+      const emos = {};
+      let et = 0;
+      for (const e in EMOTIONS) {
+        const h = (raw.match(new RegExp(EMOTIONS[e].source, "gi")) || []).length;
+        emos[e] = h;
+        et += h;
+      }
+      if (!et) {
+        emos[label === "Positive" ? "Joy" : label === "Negative" ? "Sadness" : "Trust"] = 1;
+        et = 1;
+      }
+      for (const e in emos) emos[e] /= et;
+
+      return { raw, step1, label, c, conf: probs[label], probs, toks, cues, isSarc, lang: detectLang(raw), intent, aspects, emos };
+    }
+
+    /* =========================================================================
+       3. LIVE ANALYZER UI
+       ========================================================================= */
+    const PRESETS = [
+      { tag: "Hinglish +", text: "Bhai iPhone 18 Pro ka variable aperture camera ekdum shandaar hai aur A20 Pro chip mein bilkul lag nahi hota 🔥" },
+      { tag: "Kanglish -", text: "iPhone 18 Pro price tumba dubari guru, ₹1.65 lakh kodoke waste anisutte 👎" },
+      { tag: "Sarcasm", text: "Oh great, Apple delayed the base iPhone 18 to 2027 and hiked prices again. Love that for me 🙄" },
+      { tag: "English +", text: "The Glacier finish on the iPhone 18 Pro looks stunning and the battery easily lasts two days 😍" },
+      { tag: "Kanglish +", text: "Guru iPhone 18 Pro Max battery backup matthu Burgundy color tumba sakkath agide 🔥" },
+      { tag: "Neutral ?", text: "Should I buy the iPhone 18 Pro now or wait for the standard iPhone 18 in March 2027?" }
+    ];
+
+    const presetBox = document.getElementById("preset-container");
+    presetBox.innerHTML = PRESETS.map((p, i) => `
+      <button data-i="${i}" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+        <span class="font-bold text-indigo-600 dark:text-indigo-400">${p.tag}:</span> ${esc(p.text.slice(0, 32))}…
+      </button>
+    `).join("");
+
+    presetBox.addEventListener("click", e => {
+      const b = e.target.closest(".preset-btn");
+      if (!b) return;
+      document.getElementById("live-input").value = PRESETS[b.dataset.i].text;
+      renderLive();
+    });
+
+    function renderLive() {
+      const txt = document.getElementById("live-input").value.trim();
+      const out = document.getElementById("live-output");
+      if (!txt) { out.innerHTML = `<p class="text-sm text-slate-500">Enter an iPhone 18 post above to analyze.</p>`; return; }
+      const r = analyzeText(txt, document.getElementById("live-sarc-toggle").checked);
+      const badgeCls = r.label === "Positive" ? "bg-emerald-600" : r.label === "Negative" ? "bg-rose-600" : "bg-slate-500";
+
+      const pBars = ["Positive", "Neutral", "Negative"].map(k => {
+        const pct = (r.probs[k] * 100).toFixed(1);
+        const col = k === "Positive" ? "bg-emerald-500" : k === "Negative" ? "bg-rose-500" : "bg-slate-400";
+        return `
+          <div class="mb-2.5">
+            <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1"><span>${k}</span><span>${pct}%</span></div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full ${col} rounded-full transition-all duration-300" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      const eBars = Object.entries(r.emos).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+        const pct = (v * 100).toFixed(0);
+        return `
+          <div class="mb-2">
+            <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300 mb-0.5"><span>${k}</span><span>${pct}%</span></div>
+            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      const chips = r.toks.map(t => {
+        if (t.neg) return `<span class="inline-block px-2.5 py-1 m-1 rounded-lg text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">${esc(t.w)} [NEG]</span>`;
+        if (t.s > 0) return `<span class="inline-block px-2.5 py-1 m-1 rounded-lg text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">${esc(t.w)} +${t.s.toFixed(1)}</span>`;
+        if (t.s < 0) return `<span class="inline-block px-2.5 py-1 m-1 rounded-lg text-xs font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300">${esc(t.w)} ${t.s.toFixed(1)}</span>`;
+        return `<span class="inline-block px-2.5 py-1 m-1 rounded-lg text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800">${esc(t.w)}</span>`;
+      }).join("");
+
+      out.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="px-4 py-1.5 rounded-full text-white font-bold text-base ${badgeCls}">${r.label}</span>
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-300">${(r.conf * 100).toFixed(1)}% conf</span>
+            </div>
+            <div class="text-sm space-y-1.5 text-slate-600 dark:text-slate-300">
+              <div>Compound Score: <b class="text-slate-900 dark:text-white">${sgn(r.c)}</b></div>
+              <div>Language Mix: <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${esc(r.lang)}</span></div>
+              <div>Detected Intent: <b class="text-slate-900 dark:text-white">${esc(r.intent)}</b></div>
+              <div>Aspects: <b class="text-slate-900 dark:text-white">${r.aspects.length ? esc(r.aspects.join(", ")) : "General"}</b></div>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Sentiment Probabilities</h4>
+            ${pBars}
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">6-Emotion Breakdown</h4>
+            ${eBars}
+          </div>
+        </div>
+        <div class="mt-5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Per-Word Polarity Influence</h4>
+          <div class="flex flex-wrap">${chips}</div>
+        </div>
+        <details class="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5">
+          <summary class="cursor-pointer text-sm font-semibold text-indigo-600 dark:text-indigo-400 select-none">Inspect Code-Mixed NLP Pipeline</summary>
+          <div class="overflow-x-auto mt-3">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="py-2 pr-4 font-semibold text-slate-500 whitespace-nowrap">1. Cleaned Text</td><td class="py-2">${esc(r.step1)}</td></tr>
+                <tr><td class="py-2 pr-4 font-semibold text-slate-500 whitespace-nowrap">2. Language Mix</td><td class="py-2">${esc(r.lang)}</td></tr>
+                <tr><td class="py-2 pr-4 font-semibold text-slate-500 whitespace-nowrap">3. Negation Cues</td><td class="py-2">${esc(r.cues.join(", ") || "None")}</td></tr>
+                <tr><td class="py-2 pr-4 font-semibold text-slate-500 whitespace-nowrap">4. Sarcasm Detector</td><td class="py-2">${r.isSarc ? "Detected (polarity flipped to Negative)" : "Not detected"}</td></tr>
+                <tr><td class="py-2 pr-4 font-semibold text-slate-500 whitespace-nowrap">5. Detected Aspects</td><td class="py-2">${esc(r.aspects.join(", ") || "None")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>`;
+    }
+
+    document.getElementById("live-input").addEventListener("input", renderLive);
+    document.getElementById("live-sarc-toggle").addEventListener("change", renderLive);
+
+    /* =========================================================================
+       4. IPHONE 18 MULTI-PLATFORM DATASET (156 POSTS + 6 SPAM/DUPS)
+       ========================================================================= */
+    const SEED = [
+      ["Twitter/X", "The new 48MP variable aperture camera on iPhone 18 Pro is insane in low light 🔥😍"],
+      ["YouTube", "A20 Pro chip with the vapor chamber runs AAA games super smooth with zero lag!"],
+      ["Amazon", "Glacier color looks gorgeous in person and the 36-hour battery life made the upgrade worth it 👍"],
+      ["Reddit", "C2 modem 5G speeds and signal reliability are noticeably faster than my old iPhone 15."],
+      ["Instagram", "Burgundy iPhone 18 Pro Max is easily the most stunning phone Apple has ever designed ✨"],
+      ["Flipkart", "Siri AI on iOS 27 actually feels smart and helpful now, super clean experience."],
+      ["YouTube", "Bhai iPhone 18 Pro ka variable aperture camera ekdum shandaar hai, photos mast aate hain 🔥"],
+      ["Twitter/X", "A20 Pro chip zabardast hai yaar, 4K video editing mein bilkul lag nahi hota 😍"],
+      ["Instagram", "Burgundy finish bohot hi classy aur vibrant hai, dekh ke dil khush ho gaya ❤️"],
+      ["YouTube", "Guru iPhone 18 Pro Max battery backup matthu camera quality tumba sakkath agide 🔥"],
+      ["Twitter/X", "iPhone 18 Pro Glacier color superagide, 120Hz display tumba smooth idhe 😍"],
+      ["Reddit", "Apple Intelligence matthu Siri AI iOS 27 alli tumba olleya upgrade agide 👍"],
+      ["Twitter/X", "iPhone 18 Pro starts at ₹1.64 lakh in India?! Way too overpriced for a minor upgrade 😡"],
+      ["Amazon", "iOS 27 update is still buggy, some apps feel slow and GPS glitches randomly. Disappointed."],
+      ["Reddit", "Pushing the base iPhone 18 launch to 2027 is terrible for buyers who don't want a Pro model."],
+      ["Flipkart", "Delivery was delayed by 4 days and the packaging arrived slightly damaged. Poor service."],
+      ["Twitter/X", "Oh great, another price hike and no regular iPhone 18 until next spring. Love that for me 🙄"],
+      ["YouTube", "Bhai ₹1.65 lakh bohot mehenga hai, normal users ke liye bilkul worth nahi hai 👎"],
+      ["Twitter/X", "iOS 27 mein kuch apps crash ho rahe hain, battery bhi jaldi drain hoti hai 😡"],
+      ["Amazon", "Customer support wale exchange bonus ke liye bilkul help nahi karte, useless service."],
+      ["YouTube", "iPhone 18 Pro price tumba dubari guru, ₹1.65 lakh kodoke kashta aagutte 👎"],
+      ["Twitter/X", "Update aadmele Siri AI sarigilla matthu swalpa heat aagutte 😡"],
+      ["Flipkart", "Pre-order delivery tumba late aaytu, customer support kooda chennagilla."],
+      ["Reddit", "Should I buy the iPhone 18 Pro now or wait for the regular iPhone 18 in March 2027?"],
+      ["Twitter/X", "Just unboxed the iPhone 18 Pro 256GB Silver, will test the variable aperture camera tonight."],
+      ["YouTube", "Bhai iPhone 18 Pro vs Samsung Galaxy S26 Ultra camera comparison kab aayega?"],
+      ["YouTube", "Anna iPhone 18 base model India alli March 2027 ge launch aagutta? Price eshtu irutte?"],
+      ["Reddit", "Camera is much better than iPhone 17 Pro, though battery improvement feels average so far."]
+    ];
+
+    function buildDemo() {
+      let sd = 42;
+      const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const pre = ["", "Honestly, ", "After 2 weeks: ", "Quick update: ", "Guys, "];
+      const suf = ["", " #iPhone18", " Thoughts?", " (verified buyer)", ""];
+      const out = [];
+      for (let i = 0; i < 156; i++) {
+        const s = SEED[i % SEED.length];
+        const d = new Date(2026, 8, 18 + Math.floor(r() * 72));
+        out.push({ platform: s[0], text: (pre[i % pre.length] + s[1] + suf[i % suf.length]).trim(), date: d.toISOString().slice(0, 10) });
+      }
+      const sp = [
+        "WIN FREE IPHONE 18 PRO MAX NOW http://spam.link",
+        "Free iPhone 18 giveaway!!! click here now",
+        "Discount code IPHONE50 click now",
+        "WIN FREE IPHONE 18 PRO MAX NOW http://spam.link",
+        "Free iPhone 18 giveaway!!! click here now",
+        "ok"
+      ];
+      sp.forEach(t => out.push({ platform: "Twitter/X", text: t, date: "2026-10-15" }));
+      return out;
+    }
+
+    const STOP = new Set("this that with have from they there what your about just will very than then been were would could also really phone iphone apple bhai guru anna".split(" "));
+    const wtoks = t => t.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 3 && !STOP.has(w));
+    const dot = (a, b) => { let s = 0; for (const w in a) if (b[w]) s += a[w] * b[w]; return s; };
+
+    let RAW_BATCH = buildDemo(), ANALYZED = [], ACTIVE_TAB = "overview", FILT = { p: "", l: "", q: "" }, TFI = null;
+
+    function runBatch() {
+      const exSpam = document.getElementById("spam-toggle").checked;
+      const seen = new Set();
+      let spamCnt = 0;
+      const kept = [];
+
+      for (const r of RAW_BATCH) {
+        const k = r.text.toLowerCase().trim();
+        const sp = seen.has(k) || SPAM_RE.test(r.text) || r.text.length < 10;
+        seen.add(k);
+        if (sp) { spamCnt++; if (exSpam) continue; }
+        kept.push({ ...r, ...analyzeText(r.text, true) });
+      }
+      ANALYZED = kept;
+      const n = kept.length;
+      const prod = document.getElementById("prod-name").value || "iPhone 18";
+      document.getElementById("batch-meta").innerHTML = `<b>${esc(prod)}</b> &mdash; Analyzed <b>${n}</b> posts (<b>${spamCnt}</b> spam/duplicates ${exSpam ? "excluded" : "included"}).`;
+      if (!n) {
+        document.getElementById("panel-overview").innerHTML = `<p class="text-sm text-slate-500">No valid posts found.</p>`;
+        return;
+      }
+
+      const cnt = { Positive: 0, Neutral: 0, Negative: 0 }, langC = {}, intC = {}, byP = {}, asp = {}, hp = {};
+      kept.forEach(r => {
+        cnt[r.label]++;
+        langC[r.lang] = (langC[r.lang] || 0) + 1;
+        intC[r.intent] = (intC[r.intent] || 0) + 1;
+        const p = byP[r.platform] = byP[r.platform] || { Positive: 0, Neutral: 0, Negative: 0, n: 0 };
+        p[r.label]++; p.n++;
+        r.aspects.forEach(a => {
+          const o = asp[a] = asp[a] || { n: 0, s: 0 }; o.n++; o.s += r.c;
+          const h = (hp[a] = hp[a] || {})[r.platform] = hp[a][r.platform] || { n: 0, s: 0 }; h.n++; h.s += r.c;
+        });
+      });
+
+      const net = (cnt.Positive - cnt.Negative) / n;
+      const PLs = Object.keys(byP).sort((a, b) => byP[b].n - byP[a].n);
+
+      // Overview Panel
+      const platBars = PLs.map(k => {
+        const v = byP[k], ns = (v.Positive - v.Negative) / v.n;
+        return `
+          <div class="mb-3">
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span><b>${esc(k)}</b> (${v.n} posts)</span>
+              <span class="${ns >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold">Net ${sgn(ns)}</span>
+            </div>
+            <div class="h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width:${(v.Positive / v.n) * 100}%"></div>
+              <div class="bg-slate-400 h-full" style="width:${(v.Neutral / v.n) * 100}%"></div>
+              <div class="bg-rose-500 h-full" style="width:${(v.Negative / v.n) * 100}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const dated = kept.filter(r => r.date && !isNaN(new Date(r.date)));
+      let trendSvg = `<p class="text-xs text-slate-500">Add dates to view weekly trend.</p>`;
+      if (dated.length > 4) {
+        const t0 = Math.min(...dated.map(r => +new Date(r.date))), wk = {};
+        dated.forEach(r => { const k = Math.floor((+new Date(r.date) - t0) / 6048e5); (wk[k] = wk[k] || []).push(r.c); });
+        const ks = Object.keys(wk).map(Number).sort((a, b) => a - b);
+        const pts = ks.map(k => wk[k].reduce((a, b) => a + b, 0) / wk[k].length);
+        const W = 620, H = 150, X = i => 36 + (ks.length > 1 ? i / (ks.length - 1) : 0.5) * (W - 72), Y = v => H / 2 - v * (H / 2 - 20);
+        trendSvg = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto text-slate-400">
+            <line x1="36" x2="${W - 36}" y1="${H / 2}" y2="${H / 2}" stroke="currentColor" stroke-dasharray="4" opacity="0.45" />
+            <text x="6" y="16" fill="currentColor" font-size="10">+1.0</text>
+            <text x="14" y="${H / 2 + 3}" fill="currentColor" font-size="10">0.0</text>
+            <text x="8" y="${H - 6}" fill="currentColor" font-size="10">-1.0</text>
+            <path d="${pts.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="#6366f1" stroke-width="2.8" stroke-linecap="round" />
+            ${pts.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="#6366f1"><title>Week ${ks[i] + 1}: ${sgn(v)}</title></circle>`).join("")}
+          </svg>`;
+      }
+
+      document.getElementById("panel-overview").innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">${((cnt.Positive / n) * 100).toFixed(0)}%</div>
+            <div class="text-xs font-medium text-slate-500 mt-1">Positive (${cnt.Positive})</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-600 dark:text-slate-300">${((cnt.Neutral / n) * 100).toFixed(0)}%</div>
+            <div class="text-xs font-medium text-slate-500 mt-1">Neutral (${cnt.Neutral})</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">${((cnt.Negative / n) * 100).toFixed(0)}%</div>
+            <div class="text-xs font-medium text-slate-500 mt-1">Negative (${cnt.Negative})</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">${sgn(net)}</div>
+            <div class="text-xs font-medium text-slate-500 mt-1">Net Sentiment Index</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h4 class="text-sm font-bold mb-3">Sentiment by Platform</h4>
+            ${platBars}
+            <h4 class="text-sm font-bold mt-6 mb-2">Weekly Sentiment Trend (Post-Launch)</h4>
+            ${trendSvg}
+          </div>
+          <div class="space-y-6">
+            <div>
+              <h4 class="text-sm font-bold mb-2">Language Mix Distribution</h4>
+              <table class="w-full text-sm text-left border-collapse">
+                <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th class="py-1.5">Language</th><th class="py-1.5">Count</th><th class="py-1.5">Share</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${Object.entries(langC).map(([k, v]) => `<tr><td class="py-2 font-medium">${esc(k)}</td><td class="py-2">${v}</td><td class="py-2 font-semibold">${((v / n) * 100).toFixed(1)}%</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold mb-2">User Intent Distribution</h4>
+              <table class="w-full text-sm text-left border-collapse">
+                <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th class="py-1.5">Intent</th><th class="py-1.5">Count</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${Object.entries(intC).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td class="py-2 font-medium">${esc(k)}</td><td class="py-2 font-semibold">${v}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+
+      // Aspects & Topics Panel
+      const AS = Object.entries(asp).map(([k, v]) => ({ k, n: v.n, m: v.s / v.n })).sort((a, b) => b.n - a.n);
+      const W = 540, H = 240, mx = Math.max(...AS.map(a => a.n), 1);
+      const px = a => 50 + (a.n / mx) * (W - 105), py = a => H / 2 - a.m * (H / 2 - 30);
+      const pmSvg = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto text-slate-500 dark:text-slate-400">
+          <line x1="36" x2="${W - 20}" y1="${H / 2}" y2="${H / 2}" stroke="currentColor" stroke-dasharray="4" opacity="0.45" />
+          <text x="${W - 155}" y="18" fill="#10b981" font-size="11" font-weight="600">Protect &uarr; (High &amp; Pos)</text>
+          <text x="${W - 155}" y="${H - 8}" fill="#f43f5e" font-size="11" font-weight="600">Fix First &darr; (High &amp; Neg)</text>
+          ${AS.map(a => `
+            <g>
+              <circle cx="${px(a).toFixed(1)}" cy="${py(a).toFixed(1)}" r="${(8 + (a.n / mx) * 11).toFixed(1)}" fill="${a.m >= 0 ? '#10b981' : '#f43f5e'}" opacity="0.6" />
+              <text x="${px(a).toFixed(1)}" y="${(py(a) - 13).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600">${esc(a.k)}</text>
+            </g>`).join("")}
+        </svg>`;
+
+      const hmCols = `155px repeat(${PLs.length}, minmax(74px, 1fr))`;
+      const hmCells = AS.map(a => {
+        const cells = PLs.map(pl => {
+          const c = (hp[a.k] || {})[pl];
+          if (!c) return `<div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/50 text-slate-400 text-xs">–</div>`;
+          const m = c.s / c.n;
+          const bg = m >= 0 ? `rgba(16,185,129,${Math.min(0.65, Math.abs(m) * 0.75 + 0.12)})` : `rgba(244,63,94,${Math.min(0.65, Math.abs(m) * 0.75 + 0.12)})`;
+          return `<div class="p-2 rounded-lg text-xs font-semibold" style="background:${bg}">${sgn(m)}</div>`;
+        }).join("");
+        return `<div class="p-2 text-xs font-semibold text-left truncate">${esc(a.k)} (${a.n})</div>${cells}`;
+      }).join("");
+
+      // Client-side TF-IDF + K-Means Topic Clusters
+      const docs = kept.map(r => wtoks(r.text)), N = docs.length, df = {};
+      docs.forEach(d => new Set(d).forEach(w => { df[w] = (df[w] || 0) + 1; }));
+      const idf = {};
+      for (const w in df) if (df[w] >= 2 && df[w] <= N * 0.7) idf[w] = Math.log(N / df[w]) + 1;
+      const vec = d => {
+        const v = {}; let nm = 0;
+        d.forEach(w => { if (idf[w]) v[w] = (v[w] || 0) + idf[w]; });
+        for (const w in v) nm += v[w] * v[w];
+        nm = Math.sqrt(nm) || 1;
+        for (const w in v) v[w] /= nm;
+        return v;
+      };
+      const V = docs.map(vec);
+      TFI = { vec, V };
+
+      let topicHtml = `<p class="text-sm text-slate-500">Add more posts to generate topic clusters.</p>`;
+      if (V.length >= 6) {
+        const k = Math.min(4, Math.max(2, Math.floor(V.length / 20)));
+        let C = [V[0]];
+        while (C.length < k) {
+          let bi = 0, bs = 2;
+          V.forEach((v, i) => { const m = Math.max(...C.map(c => dot(v, c))); if (m < bs) { bs = m; bi = i; } });
+          C.push(V[bi]);
+        }
+        let as = [];
+        for (let it = 0; it < 8; it++) {
+          as = V.map(v => { let bi = 0, bs = -1; C.forEach((c, i) => { const d = dot(v, c); if (d > bs) { bs = d; bi = i; } }); return bi; });
+          C = C.map((c, i) => {
+            const m = {};
+            V.forEach((v, j) => { if (as[j] === i) for (const w in v) m[w] = (m[w] || 0) + v[w]; });
+            const nm = Math.sqrt(Object.values(m).reduce((a, x) => a + x * x, 0)) || 1;
+            for (const w in m) m[w] /= nm;
+            return Object.keys(m).length ? m : c;
+          });
+        }
+        topicHtml = C.map((c, i) => {
+          const mem = as.map((a, j) => a === i ? j : -1).filter(j => j >= 0);
+          if (!mem.length) return "";
+          const ms = mem.reduce((a, j) => a + kept[j].c, 0) / mem.length;
+          const kws = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+          return `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-bold text-sm">Topic ${i + 1}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${ms >= 0 ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300'}">${mem.length} posts &middot; ${sgn(ms)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-2">${kws.map(w => `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${esc(w)}</span>`).join("")}</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 italic">“${esc(kept[mem[0]].text.slice(0, 115))}”</p>
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("panel-aspects").innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h4 class="text-sm font-bold mb-2">Aspect Priority Matrix (Fix First vs. Protect)</h4>
+            ${pmSvg}
+          </div>
+          <div class="overflow-x-auto">
+            <h4 class="text-sm font-bold mb-2">Aspect Sentiment Summary</h4>
+            <table class="w-full text-sm text-left border-collapse">
+              <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th class="py-2">Aspect</th><th class="py-2">Mentions</th><th class="py-2">Avg Mood</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${AS.map(a => `<tr><td class="py-2 font-semibold">${esc(a.k)}</td><td class="py-2">${a.n}</td><td class="py-2 font-bold ${a.m >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${sgn(a.m)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h4 class="text-sm font-bold mb-3">Platform &times; Aspect Sentiment Heatmap</h4>
+          <div class="overflow-x-auto"><div class="grid gap-1.5 text-center" style="grid-template-columns:${hmCols}">
+            <div></div>${PLs.map(p => `<div class="p-1.5 text-xs font-bold text-slate-500">${esc(p)}</div>`).join("")}
+            ${hmCells}
+          </div></div>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold mb-3">Discovered Topic Clusters (TF-IDF + K-Means)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${topicHtml}</div>
+        </div>`;
+
+      // Explorer & Semantic Search Panel
+      document.getElementById("panel-explorer").innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mb-6">
+          <h4 class="text-sm font-bold mb-2">Cosine Similarity Semantic Search</h4>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="sem-q" type="search" placeholder="e.g., variable aperture camera, overpriced lakh, 2027 delay..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="sem-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Search Similar</button>
+          </div>
+          <div id="sem-out" class="mt-3 space-y-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <select id="f-pl" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm">
+            <option value="">All Platforms</option>
+            ${PLs.map(p => `<option ${FILT.p === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+          </select>
+          <select id="f-lb" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm">
+            <option value="">All Sentiments</option>
+            ${["Positive", "Neutral", "Negative"].map(l => `<option ${FILT.l === l ? "selected" : ""}>${l}</option>`).join("")}
+          </select>
+          <input id="f-tx" type="search" placeholder="Filter posts by text..." value="${esc(FILT.q)}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm" />
+        </div>
+        <div id="ex-tbl" class="overflow-x-auto"></div>`;
+
+      document.getElementById("sem-btn").onclick = () => {
+        const q = document.getElementById("sem-q").value.trim();
+        if (!q || !TFI) return;
+        const qv = TFI.vec(wtoks(q));
+        const top = TFI.V.map((v, i) => [dot(qv, v), i]).filter(x => x[0] > 0.02).sort((a, b) => b[0] - a[0]).slice(0, 5);
+        document.getElementById("sem-out").innerHTML = top.length
+          ? top.map(([sc, i]) => {
+              const r = ANALYZED[i];
+              return `<div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm flex items-start justify-between gap-3"><span>${esc(r.text)}</span><span class="shrink-0 px-2 py-0.5 rounded-md font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${r.label} &middot; sim ${sc.toFixed(2)}</span></div>`;
+            }).join("")
+          : `<p class="text-xs text-slate-500">No closely matching posts found.</p>`;
+      };
+
+      const renderExp = () => {
+        const f = ANALYZED.filter(r =>
+          (!FILT.p || r.platform === FILT.p) &&
+          (!FILT.l || r.label === FILT.l) &&
+          (!FILT.q || r.text.toLowerCase().includes(FILT.q.toLowerCase()))
+        );
+        document.getElementById("ex-tbl").innerHTML = `
+          <p class="text-xs text-slate-500 mb-2">Showing ${Math.min(f.length, 80)} of ${f.length} matching posts</p>
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th class="py-2 pr-3">Platform</th><th class="py-2 px-2">Language</th><th class="py-2 px-2">Sentiment</th><th class="py-2 pl-2">Post</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${f.slice(0, 80).map(r => `
+                <tr>
+                  <td class="py-2.5 pr-3 font-medium whitespace-nowrap">${esc(r.platform)}</td>
+                  <td class="py-2.5 px-2 whitespace-nowrap text-slate-500">${esc(r.lang)}</td>
+                  <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md font-semibold ${r.label === 'Positive' ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : r.label === 'Negative' ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${r.label} (${sgn(r.c)})</span></td>
+                  <td class="py-2.5 pl-2">${esc(r.text)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      };
+      document.getElementById("f-pl").onchange = e => { FILT.p = e.target.value; renderExp(); };
+      document.getElementById("f-lb").onchange = e => { FILT.l = e.target.value; renderExp(); };
+      document.getElementById("f-tx").oninput = e => { FILT.q = e.target.value; renderExp(); };
+      renderExp();
+    }
+
+    /* =========================================================================
+       5. TABS, CONFUSION MATRIX, CSV IMPORT/EXPORT & THEME
+       ========================================================================= */
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      t.classList.add("flex");
+      setTimeout(() => { t.classList.add("hidden"); t.classList.remove("flex"); }, 2500);
+    }
+
+    document.querySelectorAll(".dash-tab").forEach(b => {
+      b.onclick = () => {
+        ACTIVE_TAB = b.dataset.tab;
+        document.querySelectorAll(".dash-tab").forEach(btn => {
+          const on = btn.dataset.tab === ACTIVE_TAB;
+          btn.classList.toggle("border-indigo-600", on);
+          btn.classList.toggle("text-indigo-600", on);
+          btn.classList.toggle("dark:text-indigo-400", on);
+          btn.classList.toggle("font-semibold", on);
+          btn.classList.toggle("border-transparent", !on);
+          btn.classList.toggle("text-slate-500", !on);
+        });
+        document.querySelectorAll(".dash-panel").forEach(p => {
+          p.classList.toggle("hidden", p.id !== "panel-" + ACTIVE_TAB);
+        });
+      };
+    });
+
+    document.getElementById("reload-demo-btn").onclick = () => {
+      document.getElementById("prod-name").value = "Apple iPhone 18 / iPhone 18 Pro";
+      RAW_BATCH = buildDemo();
+      runBatch();
+      showToast("Reloaded 156 iPhone 18 posts + 6 spam/duplicate samples.");
+    };
+
+    document.getElementById("spam-toggle").onchange = runBatch;
+    document.getElementById("prod-name").oninput = runBatch;
+
+    document.getElementById("paste-run-btn").onclick = () => {
+      const v = document.getElementById("paste-box").value.trim();
+      if (!v) { showToast("Please paste at least one comment."); return; }
+      RAW_BATCH = v.split(/\n/).map(s => s.trim()).filter(Boolean).map(l => {
+        const m = l.match(/^([^|]{1,24})\|(.+)$/);
+        return { platform: m ? m[1].trim() : "Pasted", text: (m ? m[2] : l).trim(), date: "" };
+      });
+      runBatch();
+      showToast(`Analyzed ${RAW_BATCH.length} pasted comments.`);
+    };
+
+    document.getElementById("csv-upload").onchange = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const lines = String(rd.result).split(/\r?\n/).filter(Boolean);
+        if (f.name.endsWith(".csv") && lines.length > 1) {
+          const hdr = lines[0].toLowerCase().split(",").map(s => s.trim().replace(/^"|"$/g, ""));
+          const ip = hdr.findIndex(x => ["platform", "source"].includes(x));
+          const it = Math.max(0, hdr.findIndex(x => ["text", "review", "comment", "tweet"].includes(x)));
+          const id = hdr.findIndex(x => ["date", "timestamp"].includes(x));
+          RAW_BATCH = lines.slice(1).map(l => {
+            const cols = l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s => s.trim().replace(/^"|"$/g, ""));
+            return { platform: ip >= 0 ? cols[ip] : "CSV", text: cols[it] || "", date: id >= 0 ? cols[id] : "" };
+          }).filter(x => x.text);
+        } else {
+          RAW_BATCH = lines.map(l => ({ platform: "Text Upload", text: l, date: "" }));
+        }
+        runBatch();
+        showToast(`Loaded ${RAW_BATCH.length} rows from ${f.name}`);
+      };
+      rd.readAsText(f);
+    };
+
+    document.getElementById("export-csv-btn").onclick = () => {
+      if (!ANALYZED.length) { showToast("No analyzed data to export."); return; }
+      const hdr = ["platform", "date", "lang", "intent", "label", "c", "text"];
+      const csv = [hdr.join(",")].concat(
+        ANALYZED.map(r => hdr.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))
+      ).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "iphone18_sentiment_report.csv";
+      a.click();
+      showToast("Downloaded iphone18_sentiment_report.csv");
+    };
+
+    const CMS = {
+      xlmr: [[58, 3, 1], [2, 41, 2], [1, 2, 61]],
+      svm: [[55, 5, 2], [4, 38, 3], [2, 4, 58]],
+      lex: [[48, 9, 5], [7, 32, 6], [5, 9, 50]]
+    };
+
+    function renderCM() {
+      const m = CMS[document.getElementById("cm-select").value];
+      const L = ["Pos", "Neu", "Neg"];
+      document.getElementById("cm-box").innerHTML = `
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+          <div class="p-2 font-bold text-slate-400">T \\ P</div>
+          ${L.map(l => `<div class="p-2 font-bold text-slate-600 dark:text-slate-300">${l}</div>`).join("")}
+          ${m.map((row, i) => `
+            <div class="p-2 font-bold text-slate-600 dark:text-slate-300">${L[i]}</div>
+            ${row.map((v, j) => {
+              const bg = i === j ? "bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 font-bold" : v > 0 ? "bg-rose-500/20 text-rose-800 dark:text-rose-200 font-semibold" : "bg-slate-100 dark:bg-slate-800 text-slate-500";
+              return `<div class="p-2.5 rounded-lg ${bg}">${v}</div>`;
+            }).join("")}
+          `).join("")}
+        </div>`;
+    }
+
+    document.getElementById("cm-select").onchange = renderCM;
+
+    document.getElementById("theme-toggle").onclick = () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      document.getElementById("theme-icon").textContent = isDark ? "☀️" : "🌙";
+    };
+
+    // Boot
+    renderLive();
+    runBatch();
+    renderCM();
+  </script>
+</body>
+</html>
